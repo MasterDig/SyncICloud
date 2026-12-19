@@ -17,7 +17,14 @@ La copie est **unidirectionnelle** : la source fait référence, et rien n'est j
 
 ![Fenêtre principale de SyncICloud](docs/capture-interface.png)
 
-> ⚠️ Version bêta. Testez d'abord vos synchronisations avec le bouton **Simuler** avant de lancer une vraie copie.
+Pour modifier :pencil2:
+
+Pour supprimer :wastebasket:
+
+Pour lancer manuellement :arrow_forward:
+
+> ⚠️ Version bêta. Testez d'abord vos synchronisations avec le bouton **Simuler :mag_right:** avant de lancer une vraie copie.
+
 
 ---
 
