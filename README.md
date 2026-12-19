@@ -1,6 +1,6 @@
 # SyncICloud
 
-**Synchronisation de dossiers Windows vers iCloud Drive, avec Robocopy et une interface WPF.**
+**Une interface simple pour planifier et suivre vos copies Robocopy sous Windows.**
 
 ![Version](https://img.shields.io/badge/version-V0.2__beta-B94374)
 ![Plateforme](https://img.shields.io/badge/plateforme-Windows-96375D)
@@ -9,7 +9,9 @@
 
 **Français** · [English](#english)
 
-SyncICloud copie automatiquement des dossiers de votre PC vers un autre dossier local, par exemple le dossier iCloud Drive. L'application iCloud pour Windows se charge ensuite d'envoyer les fichiers dans le cloud, ce qui permet de les retrouver sur iPhone ou iPad.
+SyncICloud copie automatiquement vos dossiers vers la destination de votre choix : iCloud Drive, un NAS, un disque externe ou un partage réseau. Chaque synchronisation a sa propre planification, et chaque exécution est tracée dans un journal consultable depuis l'interface.
+
+Le logiciel est né pour envoyer des dossiers du Bureau vers iCloud Drive, d'où son nom. Il fonctionne aujourd'hui avec n'importe quel dossier accessible sous Windows.
 
 La copie est **unidirectionnelle** : la source fait référence, et rien n'est jamais supprimé dans la destination.
 
@@ -70,7 +72,7 @@ Au premier lancement, un `config.json` vide est créé en mode simulation.
 ### Bon à savoir
 
 - Les tâches planifiées s'exécutent avec votre session Windows : elles ne tournent que lorsque vous êtes connecté.
-- Un traitement Robocopy réussi signifie que les fichiers sont arrivés dans le dossier iCloud Drive local. Il ne confirme pas leur envoi dans le cloud, qui dépend de l'application iCloud.
+- Avec iCloud Drive, un traitement Robocopy réussi signifie que les fichiers sont arrivés dans le dossier iCloud Drive local. Il ne confirme pas leur envoi dans le cloud, qui dépend de l'application iCloud.
 - Les tâches Windows pointent vers l'emplacement du logiciel. **Avant de déplacer le dossier**, repassez les synchronisations planifiées en « Manuelle » et cliquez sur **Enregistrer**, puis reconfigurez-les au nouvel endroit.
 
 ### Désinstallation
@@ -140,9 +142,11 @@ Copyright © 2026 MasterDig
 
 [Français](#syncicloud) · **English**
 
-**Windows folder synchronization to iCloud Drive, powered by Robocopy with a WPF interface.**
+**A simple interface to schedule and monitor your Robocopy copies on Windows.**
 
-SyncICloud automatically copies folders from your PC to another local folder, such as your iCloud Drive folder. The iCloud for Windows app then uploads the files to the cloud, so you can access them on your iPhone or iPad.
+SyncICloud automatically copies your folders to the destination of your choice: iCloud Drive, a NAS, an external drive or a network share. Each synchronization has its own schedule, and every run is recorded in a log you can view from the interface.
+
+The software was born to send Desktop folders to iCloud Drive, hence its name. It now works with any folder reachable from Windows.
 
 Copying is **one-way**: the source is the reference, and nothing is ever deleted from the destination.
 
@@ -203,7 +207,7 @@ On first launch, an empty `config.json` is created in simulation mode.
 ### Good to know
 
 - Scheduled tasks run under your Windows session: they only run while you are signed in.
-- A successful Robocopy run means the files have reached the local iCloud Drive folder. It does not confirm they have been uploaded to the cloud, which is handled by the iCloud app.
+- With iCloud Drive, a successful Robocopy run means the files have reached the local iCloud Drive folder. It does not confirm they have been uploaded to the cloud, which is handled by the iCloud app.
 - Windows tasks point to the software's location. **Before moving the folder**, set scheduled synchronizations back to "Manuelle" (Manual) and click **Enregistrer** (Save), then set them up again in the new location.
 
 ### Uninstalling
