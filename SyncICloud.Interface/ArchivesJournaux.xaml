@@ -1,0 +1,112 @@
+<Window x:Class="SyncICloud.Interface.ArchivesJournaux"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Archives des journaux — SyncICloud" Icon="SyncICloud.ico"
+        Width="1000" Height="850" MinWidth="700" MinHeight="450"
+        WindowStartupLocation="CenterOwner" Background="#F7F5F7"
+        FontFamily="Segoe UI" Foreground="#302731">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Archives des journaux" FontSize="24" FontWeight="SemiBold"
+                   Foreground="#96375D" Margin="0,0,0,12"/>
+        <TextBlock x:Name="EtatArchives" Grid.Row="1" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <TreeView x:Name="ListeArchives" Grid.Row="2" Background="White" BorderBrush="#E9E0E6"
+                  SelectedItemChanged="SelectionArchive_Changed"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#F4DCE8"/>
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#90365E"/>
+                <Style TargetType="TreeViewItem">
+                    <Setter Property="Foreground" Value="#90365E"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TreeViewItem">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <ToggleButton x:Name="Fleche" Width="20" Padding="0"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <TextBlock x:Name="Symbole" Text="▸" Foreground="#90365E"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True">
+                                                        <Setter TargetName="Symbole" Property="Text" Value="▾"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                                      HorizontalAlignment="Stretch"/>
+                                    <ItemsPresenter x:Name="Enfants" Grid.Row="1" Grid.Column="1"/>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsExpanded" Value="False">
+                                        <Setter TargetName="Enfants" Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                    <Trigger Property="HasItems" Value="False">
+                                        <Setter TargetName="Fleche" Property="Visibility" Value="Hidden"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+                <Style TargetType="ToggleButton">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Padding" Value="14,9"/>
+                    <Setter Property="Background" Value="#F4DCE8"/>
+                    <Setter Property="Foreground" Value="#90365E"/>
+                    <Setter Property="BorderBrush" Value="#E9E0E6"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                </Style>
+                <Style TargetType="Button">
+                    <Setter Property="Padding" Value="14,9"/>
+                    <Setter Property="Background" Value="#F4DCE8"/>
+                    <Setter Property="Foreground" Value="#90365E"/>
+                    <Setter Property="BorderBrush" Value="#E9E0E6"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                </Style>
+            </TreeView.Resources>
+        </TreeView>
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="ExporterTxt" Content="Exporter en TXT" Click="ExporterTxt_Click" IsEnabled="False" Padding="14,9"
+                    Background="#F4DCE8" Foreground="#90365E" BorderBrush="#E9E0E6" Margin="0,0,8,8"/>
+            <Button x:Name="ExporterHtml" Content="Exporter en HTML" Click="ExporterHtml_Click" IsEnabled="False" Padding="14,9"
+                    Background="#F4DCE8" Foreground="#90365E" BorderBrush="#E9E0E6" Margin="0,0,0,8"/>
+        </WrapPanel>
+    </Grid>
+</Window>
+

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SyncICloud.Core/SyncICloud.Core.csproj" />
+  <Project Path="SyncICloud.Planification.Windows/SyncICloud.Planification.Windows.csproj" />
+  <Project Path="SyncICloud.Interface/SyncICloud.Interface.csproj" />
+  <Project Path="SyncICloud/SyncICloud.csproj" />
+</Solution>

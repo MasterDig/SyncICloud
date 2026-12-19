@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Version>0.2.0-beta</Version>
+    <InformationalVersion>V0.2_beta</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <ApplicationIcon>SyncICloud.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SyncICloud.Core/SyncICloud.Core.csproj" />
+    <ProjectReference Include="../SyncICloud.Planification.Windows/SyncICloud.Planification.Windows.csproj" />
+    <ProjectReference Include="../SyncICloud/SyncICloud.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <!-- Le moteur accompagne l'interface, avec son runtime et ses dépendances.
+       Sa configuration personnelle n'est jamais copiée sur celle de l'interface. -->
+  <Target Name="RecupererMoteur" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="../SyncICloud/SyncICloud.csproj" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);TargetFramework=net10.0">
+      <Output TaskParameter="TargetOutputs" ItemName="CheminMoteur" />
+    </MSBuild>
+    <ItemGroup>
+      <FichiersMoteur Include="@(CheminMoteur->'%(RootDir)%(Directory)SyncICloud.dll');@(CheminMoteur->'%(RootDir)%(Directory)SyncICloud.exe');@(CheminMoteur->'%(RootDir)%(Directory)SyncICloud.deps.json');@(CheminMoteur->'%(RootDir)%(Directory)SyncICloud.runtimeconfig.json')" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CopierMoteur" AfterTargets="Build" DependsOnTargets="RecupererMoteur">
+    <Copy SourceFiles="@(FichiersMoteur)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublierMoteur" BeforeTargets="ComputeFilesToPublish" DependsOnTargets="RecupererMoteur">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(FichiersMoteur)">
+        <RelativePath>%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <None Update="config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="SyncICloud.ico"/>
+    <Resource Include="SyncICloud.ico"/>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,29 @@
+SyncIcloud - Nom à définir
+
+
+V0.1_beta - Archivé le 12/10/2026
+- Création du moteur de synchronisation, via Robocopy
+- Premier travail d'interface de gestion, choix du visuel, couleurs, fonctionnalités, boutons etc...
+
+V0.2_beta - En cours de développement
+- Exécution depuis l'interface : boutons « Simuler » et « Lancer manuellement » actifs sur chaque synchronisation
+  -> Le moteur SyncICloud.exe est lancé pour la seule ligne choisie, le résultat s'affiche dans la barre d'état
+- Mécanisme de planification
+  -> 5 modes : Manuelle, Une fois, Intervalle, Quotidienne, Hebdomadaire
+  -> Réglages dans la fenêtre de création/modification, avec résumé en direct
+  -> Traduction en tâches du Planificateur de tâches Windows au clic sur « Enregistrer » (avec retour arrière en cas d'erreur)
+  -> Chaque synchronisation reçoit un identifiant unique
+- Journalisation complète, partagée entre l'interface et le moteur
+  -> Lignes structurées : niveau, origine, session, événement
+  -> Conservation de 2 jours puis archivage automatique par journée
+- Page de consultation des journaux
+  -> Coloration des résultats et des sessions
+  -> Archives classées par année / mois / jour, export TXT ou HTML
+- Configuration plus sûre : contrôle complet du config.json au chargement et avant chaque enregistrement
+- Architecture : logique commune déplacée dans SyncICloud.Core, planification Windows dans SyncICloud.Planification.Windows
+- Fenêtre « À propos » complétée (histoire du projet, historique des versions, à venir)
+- Correctifs du 19/12/2026
+  -> La fermeture de l'application est refusée pendant l'application des planifications Windows
+  -> Confirmation demandée avant de quitter avec des modifications non enregistrées
+  -> Suppression de IconeTemporaire.cs, code jamais utilisé
+  -> Journal : un seul format de date partagé par l'écriture et la relecture, commentaires corrigés

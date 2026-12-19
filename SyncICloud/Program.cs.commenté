@@ -1,0 +1,570 @@
+// ================================================================
+// IMPORTATION DES ESPACES DE NOMS
+// ================================================================
+
+// "using" permet d'utiliser les types d'un espace de noms sans écrire
+// leur nom complet à chaque fois.
+// Par exemple, Console au lieu de System.Console.
+//
+// Ces lignes n'installent aucune bibliothèque : elles facilitent
+// l'accès aux types déjà disponibles dans le projet.
+
+using System;                     // Console, AppContext, DateTime, exceptions...
+using System.Collections.Generic; // List<T> : liste d'éléments d'un type donné.
+using System.Diagnostics;         // Process et ProcessStartInfo.
+using System.IO;                  // File, Directory, Path...
+using System.Text.Json;           // Lecture et conversion du JSON en objets.
+
+
+// ================================================================
+// POINT D'ENTREE DU PROGRAMME
+// ================================================================
+
+// Nous utilisons les "instructions de niveau supérieur" de C#.
+// Il n'est donc pas nécessaire d'écrire explicitement une classe
+// Program et une méthode Main : le compilateur génère ce cadre.
+//
+// Le traitement commence ici, puis suit les instructions dans l'ordre.
+// La fonction et les classes définies plus bas ne s'exécutent pas
+// simplement parce qu'elles apparaissent dans le fichier.
+
+
+// "string" représente une chaîne de caractères.
+// Cette déclaration crée une variable nommée cheminConfig.
+//
+// "=" affecte une valeur à la variable.
+// ";" termine l'instruction.
+//
+// AppContext.BaseDirectory désigne le répertoire de base de l'application.
+// Dans notre publication actuelle, c'est le dossier de l'exécutable.
+//
+// Path.Combine assemble les éléments d'un chemin avec les séparateurs
+// appropriés. Il ne crée ni le dossier ni le fichier.
+//
+// Nous cherchons ainsi config.json à côté de l'application, plutôt que
+// dans le répertoire de travail choisi par le terminal ou le Planificateur.
+string cheminConfig = Path.Combine(AppContext.BaseDirectory, "config.json");
+
+
+// ================================================================
+// CHARGEMENT DE LA CONFIGURATION ET TRAITEMENT GLOBAL
+// ================================================================
+
+// "try" délimite un bloc dont les exceptions pourront être interceptées
+// par le "catch" associé.
+//
+// Une exception interrompt le déroulement normal des instructions.
+// Par exemple, File.ReadAllText peut en produire une si le fichier
+// n'existe pas ou si sa lecture est refusée.
+try
+{
+    // Lit tout le fichier et place son contenu textuel dans json.
+    // A ce stade, json reste du texte : il n'est pas encore converti
+    // en objets Configuration et DossierConfiguration.
+    string json = File.ReadAllText(cheminConfig);
+
+    // "var" demande au compilateur de déduire le type de la variable.
+    // Ici, optionsJson est de type JsonSerializerOptions.
+    // Ce type reste fixé : var ne signifie pas "type quelconque".
+    //
+    // "new" crée une instance, c'est-à-dire un objet de ce type.
+    // Les accolades constituent ici un initialiseur d'objet :
+    // elles permettent de renseigner ses propriétés dès sa création.
+    var optionsJson = new JsonSerializerOptions
+    {
+        // Accepte les différences de majuscules/minuscules.
+        // "simulation" dans le JSON correspond ainsi à "Simulation"
+        // dans notre classe C#.
+        PropertyNameCaseInsensitive = true
+    };
+
+    // La désérialisation transforme le texte JSON en objets C#.
+    //
+    // <Configuration> indique le type d'objet que nous voulons obtenir.
+    // Les propriétés de cette classe définissent la structure attendue.
+    //
+    // Les retours à la ligne ci-dessous servent à rendre le code lisible :
+    // il s'agit d'une seule instruction, terminée par le point-virgule.
+    //
+    // "null" signifie ici : aucune référence vers un objet.
+    //
+    // "??" est l'opérateur de coalescence nulle :
+    // - si Deserialize renvoie un objet, on utilise cet objet ;
+    // - si Deserialize renvoie null, on évalue ce qui suit ??.
+    //
+    // "throw" déclenche une exception.
+    // Cette vérification couvre notamment un JSON contenant seulement null.
+    // Un fichier vide ou un JSON mal formé provoque plutôt une exception
+    // directement pendant la désérialisation.
+    Configuration configuration =
+        JsonSerializer.Deserialize<Configuration>(json, optionsJson)
+        ?? throw new InvalidDataException("La configuration est vide.");
+
+    // "if" exécute l'instruction suivante si la condition est vraie.
+    //
+    // "is null" vérifie que la liste n'existe pas.
+    // ".Count" donne le nombre d'éléments de la liste.
+    // "==" compare deux valeurs, contrairement à "=" qui affecte une valeur.
+    //
+    // "||" signifie OU, avec évaluation en court-circuit :
+    // si la première condition est vraie, la seconde n'est pas évaluée.
+    // Cela évite d'accéder à Count sur une liste null.
+    //
+    // Sans accolades, seule l'instruction immédiatement suivante dépend
+    // du if. Ici, il s'agit du throw.
+    if (configuration.Dossiers is null || configuration.Dossiers.Count == 0)
+        throw new InvalidDataException("Aucun dossier n'est configuré.");
+
+    // L'opérateur conditionnel "condition ? valeurSiVrai : valeurSiFaux"
+    // choisit ici le texte à afficher.
+    //
+    // Simulation est un booléen : true ou false.
+    Console.WriteLine(configuration.Simulation
+        ? "Mode SIMULATION"
+        : "Mode COPIE");
+
+    // "bool" représente une valeur vraie ou fausse.
+    //
+    // Cette variable mémorise le résultat global de l'exécution.
+    // Nous partons de l'hypothèse que tout va réussir.
+    bool toutEstOk = true;
+
+    // "foreach" parcourt chaque élément de la liste.
+    // A chaque passage, dossier désigne l'élément courant.
+    //
+    // Le bloc entre accolades est répété pour chaque élément.
+    // Les traitements sont successifs, sans parallélisme dans ce code.
+    foreach (var dossier in configuration.Dossiers)
+    {
+        // Le JSON pourrait contenir une entrée null dans son tableau.
+        // On la signale avant de tenter d'accéder à ses propriétés.
+        if (dossier is null)
+        {
+            Console.WriteLine("Erreur : une entrée de configuration est vide.");
+
+            // Le résultat global devient faux.
+            // Une réussite ultérieure ne le remettra pas à vrai.
+            toutEstOk = false;
+
+            // "continue" abandonne le reste de cette itération
+            // et passe à l'élément suivant de la liste.
+            continue;
+        }
+
+        // Appelle la fonction Synchroniser, définie plus bas.
+        //
+        // Les arguments transmis sont :
+        // 1. l'objet décrivant le couple source/destination ;
+        // 2. le mode de simulation commun à toute la configuration.
+        //
+        // La fonction renvoie un booléen que nous conservons dans resultat.
+        bool resultat = Synchroniser(dossier, configuration.Simulation);
+
+        // "!" inverse un booléen.
+        // !resultat est donc vrai lorsque resultat est faux.
+        if (!resultat)
+            toutEstOk = false;
+    }
+
+    // Sans argument, WriteLine écrit simplement un saut de ligne.
+    Console.WriteLine();
+
+    // Choisit le message final en fonction du résultat global.
+    Console.WriteLine(toutEstOk
+        ? "Tous les traitements sont terminés sans erreur."
+        : "Au moins un traitement a rencontré une erreur.");
+
+    // Définit le code de sortie de NOTRE application.
+    // Ce code sera utilisable par le terminal ou le Planificateur.
+    //
+    // Notre convention :
+    // 0 = tous les traitements ont réussi ;
+    // 1 = au moins un traitement a échoué.
+    //
+    // Il ne s'agit pas du code de retour brut de Robocopy.
+    // Cette affectation ne termine pas immédiatement le programme :
+    // elle définit le code qui sera renvoyé lorsqu'il se terminera.
+    Environment.ExitCode = toutEstOk ? 0 : 1;
+}
+catch (Exception erreur)
+{
+    // Intercepte les exceptions de type Exception ou d'un type dérivé
+    // qui remontent depuis le bloc try.
+    //
+    // "erreur" est la variable donnant accès à l'objet exception.
+    // Sa propriété Message contient une description de l'erreur.
+    //
+    // Console.Error écrit sur le flux d'erreur standard.
+    // Console.WriteLine écrit sur le flux de sortie standard.
+    //
+    // Le préfixe $ permet l'interpolation :
+    // le contenu entre accolades est évalué et inséré dans le texte.
+    //
+    // ATTENTION AU FONCTIONNEMENT ACTUEL :
+    // notre version WinExe silencieuse n'ouvre pas de console.
+    // Ce message n'est pas enregistré dans un fichier par notre code.
+    Console.Error.WriteLine($"Erreur : {erreur.Message}");
+
+    Environment.ExitCode = 1;
+}
+
+
+// ================================================================
+// FONCTION COMMUNE DE COPIE
+// ================================================================
+
+// Déclare une fonction locale du programme principal.
+//
+// "static" indique qu'elle ne capture pas les variables locales
+// du programme qui l'entoure. Les données nécessaires lui sont
+// transmises par ses paramètres.
+//
+// "bool" est le type de la valeur renvoyée.
+//
+// Les paramètres sont :
+// - dossier : un objet de type DossierConfiguration ;
+// - simulation : un booléen.
+//
+// Notre convention pour la valeur renvoyée :
+// true  = traitement considéré réussi ;
+// false = erreur détectée.
+//
+// Définir une fonction n'exécute pas son contenu.
+// Celui-ci s'exécute lorsqu'on appelle Synchroniser(...).
+static bool Synchroniser(DossierConfiguration dossier, bool simulation)
+{
+    // IsNullOrWhiteSpace renvoie true si le titre est :
+    // - null ;
+    // - vide ;
+//  - composé uniquement de caractères d'espacement.
+    //
+    // Si aucun titre n'est renseigné, on utilise le nom du dossier source.
+    // Sinon, on utilise le titre du JSON.
+    //
+    // TrimEnd retire les caractères indiqués uniquement à la fin du texte.
+    // Il renvoie une chaîne et ne modifie pas dossier.Source.
+    //
+    // Les apostrophes représentent des caractères de type char.
+    // '\\' représente un seul antislash : le premier sert à l'échapper.
+    // '/' représente un slash.
+    //
+    // Path.GetFileName extrait le dernier élément du chemin.
+    // Malgré son nom, il sert aussi ici à extraire un nom de dossier.
+    //
+    // LIMITE ACTUELLE :
+    // cette expression précède le try de la fonction.
+    // Si le JSON contient explicitement "source": null et aucun titre,
+    // TrimEnd provoque une exception qui remonte au catch global.
+    string titre = string.IsNullOrWhiteSpace(dossier.Titre)
+        ? Path.GetFileName(dossier.Source.TrimEnd('\\', '/'))
+        : dossier.Titre;
+
+    Console.WriteLine();
+    Console.WriteLine($"=== {titre} ===");
+
+    // Le commentaire est affiché seulement s'il contient du texte.
+    // Il n'influence pas la copie.
+    if (!string.IsNullOrWhiteSpace(dossier.Commentaire))
+        Console.WriteLine(dossier.Commentaire);
+
+    // Affiche les chemins qui vont être utilisés.
+    Console.WriteLine($"Source      : {dossier.Source}");
+    Console.WriteLine($"Destination : {dossier.Destination}");
+
+    // Ce try concerne les vérifications, la préparation du journal
+    // et le lancement de Robocopy pour ce dossier.
+    //
+    // Son catch permet de renvoyer false et de laisser la boucle
+    // principale poursuivre les autres dossiers.
+    try
+    {
+        // Vérifie que les deux chemins contiennent du texte.
+        //
+        // Le retour anticipé "return false" termine immédiatement
+        // cet appel de Synchroniser, pas toute l'application.
+        if (string.IsNullOrWhiteSpace(dossier.Source)
+            || string.IsNullOrWhiteSpace(dossier.Destination))
+        {
+            Console.WriteLine("Erreur : source ou destination non renseignée.");
+            return false;
+        }
+
+        // Un chemin pleinement qualifié ne dépend pas du répertoire
+        // de travail courant.
+        //
+        // Exemples Windows :
+        // C:\Documents\Bourse
+        // \\Serveur\Partage\Bourse
+        //
+        // Cette vérification n'affirme pas que le dossier existe
+        // ou que nous avons les droits nécessaires pour l'utiliser.
+        if (!Path.IsPathFullyQualified(dossier.Source)
+            || !Path.IsPathFullyQualified(dossier.Destination))
+        {
+            Console.WriteLine("Erreur : les chemins doivent être absolus.");
+            return false;
+        }
+
+        // Directory.Exists vérifie si le chemin désigne un dossier existant.
+        // false peut aussi correspondre à un chemin invalide ou inaccessible.
+        if (!Directory.Exists(dossier.Source))
+        {
+            Console.WriteLine($"Source introuvable : {dossier.Source}");
+            return false;
+        }
+
+        // Dans notre version actuelle, la destination doit déjà exister.
+        // Nous avons choisi de ne pas la créer automatiquement.
+        if (!Directory.Exists(dossier.Destination))
+        {
+            Console.WriteLine(
+                $"Destination introuvable : {dossier.Destination}");
+            return false;
+        }
+
+        // Prépare un dossier logs à côté de l'application.
+        string repertoireLogs = Path.Combine(AppContext.BaseDirectory, "logs");
+
+        // Crée le dossier ainsi que ses éventuels parents manquants.
+        // Si le dossier existe déjà, cela ne constitue pas une erreur.
+        // Cette méthode peut toutefois produire une exception, par exemple
+        // si les droits d'écriture sont insuffisants.
+        Directory.CreateDirectory(repertoireLogs);
+
+        // Extrait le nom du dossier source pour nommer son journal.
+        string nomDossier = Path.GetFileName(
+            dossier.Source.TrimEnd('\\', '/'));
+
+        // DateTime.Now fournit la date et l'heure locales de la machine.
+        //
+        // Le ":" dans l'interpolation introduit un format :
+        // yyyy = année sur quatre chiffres ;
+        // MM   = mois ;
+        // dd   = jour ;
+        // HH   = heure sur 24 heures ;
+        // mm   = minutes ;
+        // ss   = secondes ;
+        // fff  = millisecondes.
+        //
+        // Le nom horodaté permet de conserver plusieurs journaux.
+        // Il ne représente pas la version de notre logiciel.
+        //
+        // Aucun mécanisme de nettoyage des anciens journaux
+        // n'est encore prévu dans cette version.
+        string cheminLog = Path.Combine(
+            repertoireLogs,
+            $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss-fff}_{nomDossier}.log");
+
+        Console.WriteLine($"Journal : {cheminLog}");
+
+        // ProcessStartInfo décrit COMMENT lancer un programme externe.
+        // Créer cet objet ne lance pas encore Robocopy.
+        var commande = new ProcessStartInfo
+        {
+            // Nom du programme à exécuter.
+            // Robocopy doit être disponible dans l'environnement Windows.
+            FileName = "robocopy",
+
+            // Lance directement le programme plutôt que de demander
+            // au shell Windows de l'ouvrir.
+            //
+            // "Shell" ne désigne pas ici spécifiquement PowerShell.
+            UseShellExecute = false,
+
+            // Demande de ne pas créer de fenêtre de console pour Robocopy.
+            // Le silence de NOTRE application est configuré séparément
+            // avec OutputType = WinExe dans le fichier .csproj.
+            CreateNoWindow = true
+        };
+
+        // ArgumentList contient les arguments transmis au programme externe.
+        //
+        // Chaque Add ajoute un argument distinct, dans l'ordre.
+        // .NET gère les guillemets nécessaires pour les espaces :
+        // nous ne les ajoutons donc pas manuellement autour des chemins.
+        //
+        // Robocopy attend d'abord la source, puis la destination.
+        commande.ArgumentList.Add(dossier.Source);
+        commande.ArgumentList.Add(dossier.Destination);
+
+        // /E : traite tous les sous-dossiers, y compris ceux qui sont vides.
+        //
+        // Sans /MIR, /PURGE, /MOV ou /MOVE, notre commande ne demande
+        // aucune suppression de fichiers sources ou supplémentaires.
+        //
+        // Cela n'interdit pas le REMPLACEMENT d'un fichier en destination :
+        // un fichier considéré différent peut être écrasé par celui
+        // de la source, même si la destination a une date plus récente.
+        //
+        // La comparaison par défaut de Robocopy ne constitue pas
+        // une vérification du contenu par empreinte cryptographique.
+        commande.ArgumentList.Add("/E");
+
+        // /L : liste les opérations envisagées sans effectuer les copies.
+        // L'argument est ajouté seulement si simulation vaut true.
+        //
+        // Notre application crée quand même le dossier logs et Robocopy
+        // écrit son journal : la simulation concerne les opérations de copie.
+        if (simulation)
+            commande.ArgumentList.Add("/L");
+
+        // /R:1 : autorise une nouvelle tentative après une tentative échouée.
+        // Ce n'est donc pas une seule tentative au total.
+        commande.ArgumentList.Add("/R:1");
+
+        // /W:1 : attend une seconde entre les tentatives.
+        commande.ArgumentList.Add("/W:1");
+
+        // /UNILOG : écrit la sortie Robocopy dans un journal Unicode.
+        // Le chemin fait partie du même argument, après les deux-points.
+        //
+        // Si un journal de ce nom existe déjà, Robocopy le remplace.
+        // Notre nom horodaté vise à éviter de réutiliser le même fichier.
+        //
+        // Ce journal contient la sortie de Robocopy, pas automatiquement
+        // nos Console.WriteLine ni nos erreurs de chargement du JSON.
+        commande.ArgumentList.Add($"/UNILOG:{cheminLog}");
+
+        // /TEE : écrit aussi la sortie Robocopy vers la console.
+        // Utile si une console est disponible ; cela n'ouvre pas
+        // de fenêtre supplémentaire dans notre mode silencieux.
+        commande.ArgumentList.Add("/TEE");
+
+        // /NP : supprime les indications de progression en pourcentage.
+        // Les listes de fichiers et le bilan restent présents.
+        commande.ArgumentList.Add("/NP");
+
+        // Process.Start lance réellement le programme externe.
+        // Il renvoie un objet Process permettant de suivre ce processus.
+        //
+        // ?? throw couvre le cas où aucun objet Process n'est renvoyé.
+        // Un échec de lancement peut également produire directement
+        // une exception, qui sera interceptée par le catch ci-dessous.
+        //
+        // "using" a ici un autre rôle que les imports en début de fichier :
+        // c'est une déclaration de libération automatique des ressources.
+        //
+        // L'objet Process sera libéré à la sortie de ce bloc try,
+        // y compris en cas de return ou d'exception.
+        // Libérer cet objet ne signifie pas tuer le processus externe.
+        using Process processus = Process.Start(commande)
+            ?? throw new InvalidOperationException(
+                "Impossible de lancer Robocopy.");
+
+        // Attend la fin de Robocopy avant de poursuivre.
+        //
+        // Cette attente est bloquante et sans délai maximal dans ce code.
+        // La boucle principale ne lance donc le dossier suivant
+        // qu'après la fin du traitement courant.
+        processus.WaitForExit();
+
+        // "int" représente un entier signé sur 32 bits.
+        // ExitCode contient le code de retour du processus Robocopy.
+        // On le lit après avoir attendu sa fin.
+        int code = processus.ExitCode;
+
+        Console.WriteLine($"Code de retour Robocopy : {code}");
+
+        // Robocopy utilise plusieurs codes pour décrire son résultat :
+        // 0 : aucune copie nécessaire, sans différence signalée ;
+        // 1 : fichiers copiés ;
+        // 2 : éléments supplémentaires en destination ;
+        // 3 : combinaison des indications 1 et 2.
+        //
+        // Les codes 4 à 7 peuvent signaler des discordances.
+        // Ils ne sont donc pas tous synonymes de dossiers identiques.
+        //
+        // Notre convention actuelle considère les codes inférieurs à 8
+        // comme non bloquants. A partir de 8, Robocopy signale un échec.
+        //
+        // L'expression "code < 8" produit directement un booléen :
+        // nous renvoyons ce résultat à l'appelant.
+        return code < 8;
+    }
+    catch (Exception erreur)
+    {
+        // Intercepte une exception survenue dans le try de cette fonction.
+        //
+        // Contrairement au catch global, ce catch renvoie false :
+        // la boucle principale pourra poursuivre les autres dossiers.
+        //
+        // Ce message n'est pas enregistré dans le journal Robocopy.
+        // Un journal global d'application reste à ajouter.
+        Console.WriteLine($"Erreur : {erreur.Message}");
+
+        return false;
+    }
+}
+
+
+// ================================================================
+// CLASSES DECRIVANT LA STRUCTURE DU JSON
+// ================================================================
+
+// Une classe définit un type d'objet.
+// Configuration représente ici l'ensemble de la configuration.
+//
+// Déclarer une classe ne crée pas immédiatement un objet.
+// Le désérialiseur créera les instances à partir du JSON.
+class Configuration
+{
+    // "public" rend cette propriété accessible depuis l'extérieur
+    // de la classe, notamment par notre code et le désérialiseur.
+    //
+    // "{ get; set; }" déclare une propriété automatique :
+    // get permet de lire sa valeur ;
+    // set permet de lui affecter une valeur.
+    // Le compilateur crée le stockage interne nécessaire.
+    //
+    // "= true" définit la valeur initiale de cette propriété.
+    // Si le JSON ne contient pas simulation, ce défaut reste en place.
+    // Si le JSON indique false, la désérialisation remplace le défaut.
+    //
+    // Nous choisissons ainsi la simulation par défaut.
+    public bool Simulation { get; set; } = true;
+
+    // List<T> est une liste dont les éléments ont le type T.
+    //
+    // Il y a deux "?" différents ici :
+    // - DossierConfiguration? : un élément de la liste peut être null ;
+    // - List<...>? : la liste elle-même peut être null.
+    //
+    // Ces annotations aident le compilateur à détecter les usages risqués.
+    // Elles ne valident pas automatiquement les données à l'exécution.
+    //
+    // "= new()" crée initialement une liste vide.
+    // Le type est déduit de la déclaration : cette écriture est équivalente
+    // à new List<DossierConfiguration?>().
+    public List<DossierConfiguration?>? Dossiers { get; set; } = new();
+}
+
+
+// Chaque objet DossierConfiguration représente une entrée
+// du tableau "dossiers" de notre JSON.
+class DossierConfiguration
+{
+    // Ces quatre propriétés sont des chaînes de caractères.
+    //
+    // "" est une chaîne vide : elle existe, mais contient zéro caractère.
+    // Elle est différente de null, qui signifie l'absence de référence.
+    //
+    // Les valeurs initiales sont conservées si les champs correspondants
+    // sont absents du JSON.
+    //
+    // IMPORTANT :
+    // malgré le type string sans "?", le JSON peut actuellement contenir
+    // explicitement null et le désérialiseur peut l'affecter à une propriété.
+    // Les annotations C# ne remplacent donc pas une validation des données.
+
+    // Libellé affiché pour ce traitement.
+    public string Titre { get; set; } = "";
+
+    // Texte descriptif facultatif, sans effet sur la copie.
+    public string Commentaire { get; set; } = "";
+
+    // Chemin du dossier qui fournit les fichiers.
+    public string Source { get; set; } = "";
+
+    // Chemin du dossier qui reçoit les fichiers.
+    public string Destination { get; set; } = "";
+}

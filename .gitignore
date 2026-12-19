@@ -1,0 +1,26 @@
+# Compilation
+bin/
+obj/
+publication/
+.vs/
+*.user
+
+# Configuration personnelle (chemins de l'utilisateur)
+config.json
+
+# Versions publiées, sauvegardes et brouillons
+0 - Releases/
+00 - Old/
+SyncICloud.Interface_V0.1_beta/
+.verification-v02/
+output/
+tmp/
+test arrivée/
+test départ/
+SyncICloud/%SystemDrive%/
+
+# Fichiers temporaires Office
+~$*
+
+# Documents personnels (non publiés)
+*.docx

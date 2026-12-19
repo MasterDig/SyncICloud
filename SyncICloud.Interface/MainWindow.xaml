@@ -1,0 +1,375 @@
+﻿<Window x:Class="SyncICloud.Interface.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SyncICloud - V0.2_beta"
+        Icon="SyncICloud.ico"
+        Width="1350"
+        Height="760"
+        MinWidth="1050"
+        MinHeight="550"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Fenetre_Loaded"
+        Background="#F7F5F7"
+        FontFamily="Segoe UI"
+        Foreground="#302731">
+
+    <Window.Resources>
+
+        <!-- Apparence commune des boutons -->
+        <Style x:Key="BoutonAction" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#493441"/>
+            <Setter Property="BorderBrush" Value="#E5DCE2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="FondBouton"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="FondBouton"
+                                        Property="Opacity" Value="0.82"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="FondBouton"
+                                        Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BoutonRose"
+               TargetType="Button"
+               BasedOn="{StaticResource BoutonAction}">
+            <Setter Property="Background" Value="#B94374"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#B94374"/>
+        </Style>
+
+        <Style x:Key="BoutonLigne"
+               TargetType="Button"
+               BasedOn="{StaticResource BoutonAction}">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style x:Key="IconeLigne" TargetType="Path">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="StrokeThickness" Value="1.8"/>
+            <Setter Property="Stroke"
+                    Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F7F5F7"/>
+            <Setter Property="Foreground" Value="#786B76"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#302731"/>
+            <Setter Property="BorderBrush" Value="#F0E9EE"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FCF2F6"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#F5DCE7"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="#302731"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TexteCellule" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="16,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="ToolTip"
+                    Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation latérale -->
+        <Border Grid.Column="0" Background="#96375D">
+            <Grid Margin="22,30">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,36">
+                    <TextBlock Text="↻"
+                               FontSize="48"
+                               Foreground="#FFD8E8"/>
+                    <TextBlock Text="SyncICloud"
+                               FontSize="25"
+                               FontWeight="SemiBold"
+                               Foreground="White"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <Border Background="#B85A7F"
+                            CornerRadius="8"
+                            Padding="14,13"
+                            Margin="0,0,0,12">
+                        <TextBlock Text="Synchronisations"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+
+                    <Button Content="Journaux"
+                            Style="{StaticResource BoutonAction}"
+                            Background="Transparent"
+                            Foreground="#F3CEDD"
+                            BorderThickness="0"
+                            FontWeight="Normal"
+                            FontSize="12"
+                            HorizontalContentAlignment="Left"
+                            Padding="14,12"
+                            Click="Journaux_Click"/>
+                    <TextBlock Text="Paramètres"
+                               Foreground="#F3CEDD"
+                               Margin="14,12"/>
+
+                    <Button Content="À propos"
+                            Style="{StaticResource BoutonAction}"
+                            Background="Transparent"
+                            Foreground="#F3CEDD"
+                            BorderThickness="0"
+                            FontWeight="Normal"
+                            FontSize="12"
+                            HorizontalContentAlignment="Left"
+                            Padding="14,12"
+                            Click="APropos_Click"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3">
+                    <Border Height="1"
+                            Background="#B85A7F"
+                            Margin="0,0,0,16"/>
+                    <TextBlock Text="EchoJu Soft - V0.2_beta"
+                               Foreground="#F3CEDD"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Contenu principal -->
+        <Grid Grid.Column="1" Margin="32,30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="Synchronisations"
+                           FontSize="30"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        x:Name="BoutonAjouter"
+                        Content="+  Ajouter une synchronisation"
+                        Style="{StaticResource BoutonRose}"
+                        Margin="16,0,0,0"
+                        IsEnabled="False"
+                        Click="Ajouter_Click"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="TexteNombre"
+                           Text=""
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1"
+                        x:Name="BoutonEnregistrer"
+                        Content="Enregistrer"
+                        Style="{StaticResource BoutonAction}"
+                        IsEnabled="False"
+                        Click="Enregistrer_Click"/>
+            </Grid>
+
+            <Border Grid.Row="2"
+                    Background="White"
+                    BorderBrush="#E9E0E6"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="8">
+
+                <DataGrid x:Name="ListeSynchronisations"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="None"
+                          RowHeight="58"
+                          Background="White"
+                          BorderThickness="0"
+                          FontSize="13"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="TITRE"
+                                            Binding="{Binding Titre}"
+                                            ElementStyle="{StaticResource TexteCellule}"
+                                            Width="1.1*"/>
+
+                        <DataGridTextColumn Header="SOURCE"
+                                            Binding="{Binding Source}"
+                                            ElementStyle="{StaticResource TexteCellule}"
+                                            Width="1.4*"/>
+
+                        <DataGridTextColumn Header="DESTINATION"
+                                            Binding="{Binding Destination}"
+                                            ElementStyle="{StaticResource TexteCellule}"
+                                            Width="1.4*"/>
+
+                        <DataGridTextColumn Header="PLANIFICATION"
+                                            Binding="{Binding PlanificationAffichee}"
+                                            ElementStyle="{StaticResource TexteCellule}"
+                                            Width="155"
+                                            CanUserSort="False"/>
+
+                        <DataGridTemplateColumn Header="ACTIONS"
+                                                Width="180"
+                                                CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                Margin="8,0">
+
+                                        <Button Style="{StaticResource BoutonLigne}"
+                                                Background="#F6DCE7"
+                                                Foreground="#96375D"
+                                                ToolTip="Modifier"
+                                                AutomationProperties.Name="Modifier"
+                                                Click="Modifier_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Data="M 3,13 L 2,18 L 7,17 L 18,6 L 14,2 Z M 11,5 L 15,9"/>
+                                        </Button>
+
+                                        <!-- Rouge plus marqué pour la suppression -->
+                                        <Button Style="{StaticResource BoutonLigne}"
+                                                Background="#FEE2E2"
+                                                Foreground="#C62828"
+                                                ToolTip="Supprimer"
+                                                AutomationProperties.Name="Supprimer"
+                                                Click="Supprimer_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Data="M 3,5 L 17,5 M 7,5 L 7,2 L 13,2 L 13,5 M 5,5 L 6,18 L 14,18 L 15,5 M 9,8 L 9,15 M 11,8 L 11,15"/>
+                                        </Button>
+
+                                        <Button Style="{StaticResource BoutonLigne}"
+                                                Background="#ECE8ED"
+                                                Foreground="#655568"
+                                                ToolTip="Simuler"
+                                                AutomationProperties.Name="Simuler"
+                                                Click="Simuler_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Data="M 14,8 A 6,6 0 1 1 2,8 A 6,6 0 1 1 14,8 M 12.5,12.5 L 18,18"/>
+                                        </Button>
+
+                                        <Button Style="{StaticResource BoutonLigne}"
+                                                Background="#B94374"
+                                                Foreground="White"
+                                                ToolTip="Lancer manuellement"
+                                                AutomationProperties.Name="Lancer manuellement"
+                                                Click="Lancer_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Fill="White"
+                                                  StrokeThickness="0"
+                                                  Data="M 4,2 L 17,10 L 4,18 Z"/>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Uniquement les messages utiles pendant les modifications -->
+            <TextBlock Grid.Row="3"
+                       x:Name="TexteEtat"
+                       Text=""
+                       TextWrapping="Wrap"
+                       FontSize="12"
+                       Margin="0,18,0,0"
+                       Foreground="#786B76"/>
+        </Grid>
+    </Grid>
+</Window>
