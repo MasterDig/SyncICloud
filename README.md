@@ -72,7 +72,8 @@ Au premier lancement, un `config.json` vide est créé en mode simulation.
 ### Bon à savoir
 
 - Les tâches planifiées s'exécutent avec votre session Windows : elles ne tournent que lorsque vous êtes connecté.
-- Avec iCloud Drive, un traitement Robocopy réussi signifie que les fichiers sont arrivés dans le dossier iCloud Drive local. Il ne confirme pas leur envoi dans le cloud, qui dépend de l'application iCloud.
+- Un traitement Robocopy réussi confirme que les fichiers sont arrivés dans le dossier de destination. Si ce dossier est synchronisé avec un service en ligne (iCloud Drive, OneDrive…), l'envoi dans le cloud dépend ensuite de l'application de ce service.
+- Pour un NAS, un disque externe ou un partage réseau, la destination doit être accessible au moment de l'exécution : appareil allumé, disque branché, partage connecté.
 - Les tâches Windows pointent vers l'emplacement du logiciel. **Avant de déplacer le dossier**, repassez les synchronisations planifiées en « Manuelle » et cliquez sur **Enregistrer**, puis reconfigurez-les au nouvel endroit.
 
 ### Désinstallation
@@ -207,7 +208,8 @@ On first launch, an empty `config.json` is created in simulation mode.
 ### Good to know
 
 - Scheduled tasks run under your Windows session: they only run while you are signed in.
-- With iCloud Drive, a successful Robocopy run means the files have reached the local iCloud Drive folder. It does not confirm they have been uploaded to the cloud, which is handled by the iCloud app.
+- A successful Robocopy run confirms that the files have reached the destination folder. If that folder is synced with an online service (iCloud Drive, OneDrive…), uploading to the cloud then depends on that service's app.
+- For a NAS, an external drive or a network share, the destination must be reachable when the run starts: device powered on, drive plugged in, share connected.
 - Windows tasks point to the software's location. **Before moving the folder**, set scheduled synchronizations back to "Manuelle" (Manual) and click **Enregistrer** (Save), then set them up again in the new location.
 
 ### Uninstalling
