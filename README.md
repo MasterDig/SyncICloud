@@ -160,6 +160,12 @@ Copying is **one-way**: the source is the reference, and nothing is ever deleted
 
 ![SyncICloud main window](docs/capture-interface.png)
 
+To modify :pencil2:
+
+To delete :wastebasket:
+
+To launch manually :arrow_forward:
+
 > ⚠️ Beta version. Test your synchronizations with the **Simuler** (Simulate) button before running a real copy.
 
 > ℹ️ The interface is currently available in French only.
