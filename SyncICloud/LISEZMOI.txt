@@ -1,0 +1,32 @@
+SyncICloud - V0.2.1_beta
+========================
+
+INSTALLATION
+1. Extraire ce dossier où vous voulez (par exemple C:\SyncICloud ou sur le Bureau).
+   Choisir un emplacement où vous avez le droit d'écrire : la configuration
+   et les journaux sont enregistrés à côté du programme.
+2. Lancer SyncICloud.Interface.exe.
+
+Aucune installation de .NET n'est nécessaire : le runtime est inclus.
+Windows 10 ou 11, 64 bits.
+
+PREMIER LANCEMENT
+- Une configuration vide (config.json) est créée automatiquement,
+  en mode simulation.
+- Ajouter une synchronisation avec un dossier source et un dossier destination.
+- Le bouton loupe (« Simuler ») montre ce qui serait copié, sans rien copier.
+- Le bouton lecture (« Lancer manuellement ») effectue réellement la copie.
+- Le menu « Journaux » permet de consulter le résultat.
+
+ATTENTION
+- « Enregistrer » crée de vraies tâches dans le Planificateur de tâches Windows
+  pour chaque synchronisation dont la fréquence n'est pas « Manuelle »
+  (dossier \EchoJu Soft\SyncICloud\).
+- Pour désinstaller : repasser les synchronisations en « Manuelle » (ou les
+  supprimer), cliquer sur « Enregistrer », puis supprimer le dossier.
+- Windows SmartScreen peut afficher un avertissement au premier lancement,
+  car le programme n'est pas signé : « Informations complémentaires »
+  puis « Exécuter quand même ».
+
+Le fichier readme.txt décrit le logiciel complet : fonctionnalités, historique des versions,
+utilisation et désinstallation.

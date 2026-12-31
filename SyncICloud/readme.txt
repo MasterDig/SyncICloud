@@ -1,5 +1,5 @@
-SyncICloud - V0.2_beta
-====================
+SyncICloud - V0.2.1_beta
+======================
 
 DESCRIPTION
 Application Windows en C# / .NET 10 utilisant Robocopy pour effectuer
@@ -15,15 +15,23 @@ Le logiciel se compose de deux programmes :
   le Planificateur de tâches Windows. Il fonctionne sans fenêtre.
 
 VERSIONNEMENT
-Version publique actuelle : V0.2_beta
+Version publique actuelle : V0.2.1_beta
 Le nom de version du logiciel ne comporte pas de date.
-Versions techniques Windows : 0.2.0.0
-Version .NET : 0.2.0-beta
+Versions techniques Windows : 0.2.1.0
+Version .NET : 0.2.1-beta
 Chaque nouvelle version sera ajoutée en tête de l'historique ci-dessous.
 Les anciennes entrées seront conservées.
 
 HISTORIQUE DES VERSIONS
 ----------------------
+
+V0.2.1_beta - Ouverture des dossiers depuis la liste
+
+- Icône de dossier devant chaque source et chaque destination : un clic
+  ouvre le dossier dans l'Explorateur Windows.
+- Message dans la barre d'état si le dossier est introuvable ou
+  inaccessible, sans bloquer la fenêtre (NAS éteint par exemple).
+- Colonnes Source et Destination élargies.
 
 V0.2_beta - Interface de pilotage, planification et journalisation
 
@@ -141,7 +149,7 @@ Repasser les synchronisations en « Manuelle » (ou les supprimer), cliquer
 sur « Enregistrer » pour retirer les tâches Windows, puis supprimer le
 dossier du logiciel.
 
-LIMITES ET TRAVAUX PREVUS (NON IMPLEMENTES EN V0.2_beta)
+LIMITES ET TRAVAUX PREVUS (NON IMPLEMENTES EN V0.2.1_beta)
 ------------------------------------------------------
 - Page « Paramètres » de l'interface.
 - Thèmes de l'interface : clair / sombre, configurables dans les paramètres.

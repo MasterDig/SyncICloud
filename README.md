@@ -2,7 +2,7 @@
 
 **Une interface simple pour planifier et suivre vos copies Robocopy sous Windows.**
 
-![Version](https://img.shields.io/badge/version-V0.2__beta-B94374)
+![Version](https://img.shields.io/badge/version-V0.2.1__beta-B94374)
 ![Plateforme](https://img.shields.io/badge/plateforme-Windows-96375D)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 ![Licence](https://img.shields.io/badge/licence-GPL%20v3-blue)
@@ -32,6 +32,7 @@ Pour lancer manuellement :arrow_forward:
 
 - **Gestion des synchronisations** : ajout, modification et suppression de couples source → destination depuis l'interface.
 - **Simulation et lancement manuel** : chaque synchronisation peut être simulée (rien n'est copié) ou lancée immédiatement.
+- **Ouverture des dossiers** : une icône devant chaque source et chaque destination ouvre le dossier dans l'Explorateur Windows.
 - **Planification par synchronisation**, traduite en tâches du Planificateur de tâches Windows :
   - Manuelle, Une fois, Intervalle (minutes ou heures), Quotidienne, Hebdomadaire (jours au choix) ;
   - rattrapage des exécutions manquées (PC éteint ou en veille) ;
@@ -174,6 +175,7 @@ To launch manually :arrow_forward:
 
 - **Synchronization management**: add, edit and delete source → destination pairs from the interface.
 - **Simulation and manual run**: each synchronization can be simulated (nothing is copied) or run immediately.
+- **Folder access**: an icon next to each source and destination opens the folder in Windows Explorer.
 - **Per-synchronization scheduling**, translated into Windows Task Scheduler tasks:
   - Manual, Once, Interval (minutes or hours), Daily, Weekly (days of your choice);
   - catch-up of missed runs (PC off or asleep);

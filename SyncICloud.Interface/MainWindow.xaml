@@ -1,7 +1,7 @@
 ﻿<Window x:Class="SyncICloud.Interface.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SyncICloud - V0.2_beta"
+        Title="SyncICloud - V0.2.1_beta"
         Icon="SyncICloud.ico"
         Width="1350"
         Height="760"
@@ -77,6 +77,24 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- Petit dossier mauve placé devant les chemins -->
+        <Style x:Key="BoutonDossier"
+               TargetType="Button"
+               BasedOn="{StaticResource BoutonAction}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#96375D"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EBC4D4"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="IconeLigne" TargetType="Path">
@@ -201,7 +219,7 @@
                     <Border Height="1"
                             Background="#B85A7F"
                             Margin="0,0,0,16"/>
-                    <TextBlock Text="EchoJu Soft - V0.2_beta"
+                    <TextBlock Text="EchoJu Soft - V0.2.1_beta"
                                Foreground="#F3CEDD"
                                FontSize="12"
                                TextWrapping="Wrap"/>
@@ -287,15 +305,53 @@
                                             ElementStyle="{StaticResource TexteCellule}"
                                             Width="1.1*"/>
 
-                        <DataGridTextColumn Header="SOURCE"
-                                            Binding="{Binding Source}"
-                                            ElementStyle="{StaticResource TexteCellule}"
-                                            Width="1.4*"/>
+                        <DataGridTemplateColumn Header="SOURCE"
+                                                SortMemberPath="Source"
+                                                ClipboardContentBinding="{Binding Source}"
+                                                Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left"
+                                                Style="{StaticResource BoutonDossier}"
+                                                Tag="{Binding Source}"
+                                                ToolTip="Ouvrir le dossier"
+                                                AutomationProperties.Name="Ouvrir le dossier source"
+                                                Click="OuvrirDossier_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Data="M 2,16 L 2,4 L 8,4 L 10,6.5 L 18,6.5 L 18,16 Z"/>
+                                        </Button>
+                                        <TextBlock Style="{StaticResource TexteCellule}"
+                                                   Margin="6,0,16,0"
+                                                   Text="{Binding Source}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="DESTINATION"
-                                            Binding="{Binding Destination}"
-                                            ElementStyle="{StaticResource TexteCellule}"
-                                            Width="1.4*"/>
+                        <DataGridTemplateColumn Header="DESTINATION"
+                                                SortMemberPath="Destination"
+                                                ClipboardContentBinding="{Binding Destination}"
+                                                Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left"
+                                                Style="{StaticResource BoutonDossier}"
+                                                Tag="{Binding Destination}"
+                                                ToolTip="Ouvrir le dossier"
+                                                AutomationProperties.Name="Ouvrir le dossier destination"
+                                                Click="OuvrirDossier_Click">
+                                            <Path Style="{StaticResource IconeLigne}"
+                                                  Data="M 2,16 L 2,4 L 8,4 L 10,6.5 L 18,6.5 L 18,16 Z"/>
+                                        </Button>
+                                        <TextBlock Style="{StaticResource TexteCellule}"
+                                                   Margin="6,0,16,0"
+                                                   Text="{Binding Destination}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
 
                         <DataGridTextColumn Header="PLANIFICATION"
                                             Binding="{Binding PlanificationAffichee}"

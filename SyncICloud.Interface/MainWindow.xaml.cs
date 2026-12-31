@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -350,6 +351,55 @@ public partial class MainWindow : Window
     private void Journaux_Click(object sender, RoutedEventArgs e)
     {
         new Journaux(journal.Chemin) { Owner = this }.ShowDialog();
+    }
+
+    private async void OuvrirDossier_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string chemin } bouton
+            || string.IsNullOrWhiteSpace(chemin))
+        {
+            return;
+        }
+
+        // Évite d'ouvrir plusieurs fenêtres si l'on reclique pendant l'attente.
+        bouton.IsEnabled = false;
+        try
+        {
+            // Hors du fil de l'interface : un NAS éteint peut mettre
+            // plusieurs secondes à répondre et figerait la fenêtre.
+            bool ouvert = await Task.Run(() =>
+            {
+                if (!Directory.Exists(chemin))
+                    return false;
+
+                using var processus = Process.Start(
+                    new ProcessStartInfo(chemin) { UseShellExecute = true });
+                return true;
+            });
+
+            if (!ouvert)
+                SignalerDossier($"Dossier introuvable ou inaccessible : {chemin}");
+        }
+        catch (Exception erreur)
+        {
+            Journaliser($"Ouverture de {chemin} : {erreur.Message}", "OUVERTURE_DOSSIER_ERREUR", "ERREUR");
+            SignalerDossier($"Impossible d'ouvrir le dossier : {chemin}");
+        }
+        finally
+        {
+            bouton.IsEnabled = true;
+        }
+    }
+
+    private void SignalerDossier(string message)
+    {
+        // Ne remplace pas le message d'un traitement lancé entre-temps.
+        if (executionEnCours || enregistrementEnCours)
+            return;
+
+        TexteEtat.Text = message
+            + (modificationsNonEnregistrees ? " — Modifications non enregistrées." : "");
+        TexteEtat.Foreground = Brushes.Red;
     }
 
     private async void Simuler_Click(object sender, RoutedEventArgs e) => await ExecuterLigneAsync(sender, true);

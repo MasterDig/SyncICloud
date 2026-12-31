@@ -25,7 +25,7 @@
                        FontWeight="SemiBold"
                        Foreground="#96375D"/>
 
-            <TextBlock Text="SyncICloud — V0.2_beta"
+            <TextBlock Text="SyncICloud — V0.2.1_beta"
                        FontSize="14"
                        Foreground="#786B76"
                        Margin="0,8,0,0"/>
@@ -76,7 +76,7 @@
                         <Run Text="  • Premier travail d'interface de gestion : choix du visuel, couleurs, fonctionnalités, boutons…"/>
                         <LineBreak/>
                         <LineBreak/>
-                        <Run Text="V0.2_beta — En cours de développement" FontWeight="SemiBold" Foreground="#96375D"/>
+                        <Run Text="V0.2_beta — Publié le 19/12/2026" FontWeight="SemiBold" Foreground="#96375D"/>
                         <LineBreak/>
                         <Run Text="  • Boutons « Simuler » et « Lancer manuellement » actifs sur chaque synchronisation"/>
                         <LineBreak/>
@@ -97,6 +97,11 @@
                         <Run Text="  • Sécurités à la fermeture : pas de fermeture pendant un enregistrement, confirmation si des modifications ne sont pas enregistrées"/>
                         <LineBreak/>
                         <Run Text="  • Création du compte et de la page sur GitHub"/>
+                        <LineBreak/>
+                        <LineBreak/>
+                        <Run Text="V0.2.1_beta — 31/12/2026" FontWeight="SemiBold" Foreground="#96375D"/>
+                        <LineBreak/>
+                        <Run Text="  • Icône de dossier devant chaque source et destination, pour l'ouvrir dans l'Explorateur Windows"/>
                     </TextBlock>
 
                     <TextBlock Text="À venir"
